@@ -67,14 +67,14 @@ def rain_effect(intensity: int):
 def thunder_effect(intensity: int):
     intensity = max(1, intensity - 1)
 
-    bolt_count = min(1 + intensity // 2, 5)
+    bolt_count = min(1 + intensity, 6)
 
     bolts_html = ""
     for _ in range(bolt_count):
         left = random.uniform(5, 95)
         top = random.uniform(0, 30)
         rotation = random.uniform(-30, 30)
-        delay = random.uniform(0, 3)
+        delay = random.uniform(0, 1.2)
         length = random.uniform(250, 500)
         thickness = random.uniform(3, 6)
 
@@ -107,13 +107,14 @@ def thunder_effect(intensity: int):
             background: linear-gradient(
                 to bottom,
                 rgba(255,255,255,0),
-                rgba(180,220,255,1),
+                rgba(255,225,120,1),
                 rgba(255,255,255,0)
             );
             box-shadow:
-                0 0 20px rgba(200,220,255,0.9),
-                0 0 60px rgba(150,200,255,0.7);
-            animation: strike 4s infinite;
+                0 0 18px rgba(255,230,150,0.95),
+                0 0 55px rgba(255,200,90,0.75),
+                0 0 90px rgba(255,180,60,0.6);
+            animation: strike 2.4s infinite;
             opacity: 0;
         }}
 
@@ -129,6 +130,73 @@ def thunder_effect(intensity: int):
 
         <div class="thunder-container">
             {bolts_html}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+def heart_effect(intensity: int = 1):
+    intensity = max(1, intensity)
+    heart_count = min(20 + intensity * 10, 90)
+
+    hearts_html = ""
+    for _ in range(heart_count):
+        left = random.uniform(0, 100)
+        size = random.uniform(16, 36)
+        duration = random.uniform(4.5, 8.5)
+        delay = random.uniform(0, 2.5)
+        opacity = random.uniform(0.5, 0.95)
+        drift = random.uniform(-25, 25)
+
+        hearts_html += f"""
+        <div class="heart" style="
+            left:{left}%;
+            font-size:{size}px;
+            opacity:{opacity};
+            animation-duration:{duration}s;
+            animation-delay:{delay}s;
+            --drift:{drift}px;">
+            ♥
+        </div>
+        """
+
+    st.markdown(
+        f"""
+        <style>
+        .hearts-container {{
+            pointer-events: none;
+            position: fixed;
+            left: 0;
+            bottom: -10vh;
+            width: 100vw;
+            height: 120vh;
+            z-index: 10000;
+            overflow: hidden;
+        }}
+
+        .heart {{
+            position: absolute;
+            color: #ff4b6e;
+            text-shadow:
+                0 0 8px rgba(255, 75, 110, 0.6),
+                0 0 18px rgba(255, 120, 150, 0.5);
+            animation-name: float-heart;
+            animation-timing-function: ease-in;
+            animation-iteration-count: infinite;
+        }}
+
+        @keyframes float-heart {{
+            0% {{
+                transform: translate3d(0, 0, 0) scale(0.8);
+            }}
+            100% {{
+                transform: translate3d(var(--drift), -120vh, 0) scale(1.1);
+            }}
+        }}
+        </style>
+
+        <div class="hearts-container">
+            {hearts_html}
         </div>
         """,
         unsafe_allow_html=True
@@ -225,7 +293,7 @@ with col2:
 
 if st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
-    st.balloons()
+    heart_effect(3)
     
 if st.session_state.response == "no":
     st.image("bug.jpg", caption="You make me angry 😡💔")
