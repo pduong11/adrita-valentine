@@ -1,5 +1,6 @@
 import streamlit as st
 import random
+import base64
 
 def rain_effect(intensity: int):
     intensity = max(1, intensity)
@@ -135,69 +136,25 @@ def thunder_effect(intensity: int):
         unsafe_allow_html=True
     )
 
-def heart_effect(intensity: int = 1):
-    intensity = max(1, intensity)
-    heart_count = min(20 + intensity * 10, 90)
-
-    hearts_html = ""
-    for _ in range(heart_count):
-        left = random.uniform(0, 100)
-        size = random.uniform(16, 36)
-        duration = random.uniform(4.5, 8.5)
-        delay = random.uniform(0, 2.5)
-        opacity = random.uniform(0.5, 0.95)
-        drift = random.uniform(-25, 25)
-
-        hearts_html += f"""
-        <div class="heart" style="
-            left:{left}%;
-            font-size:{size}px;
-            opacity:{opacity};
-            animation-duration:{duration}s;
-            animation-delay:{delay}s;
-            --drift:{drift}px;">
-            ♥
-        </div>
-        """
-
+def play_hidden_audio(file_path: str, volume: float):
+    with open(file_path, "rb") as audio_file:
+        audio_bytes = audio_file.read()
+    audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
+    volume = min(max(volume, 0.0), 1.0)
+    audio_id = f"thunder-audio-{random.randint(0, 1_000_000)}"
     st.markdown(
         f"""
-        <style>
-        .hearts-container {{
-            pointer-events: none;
-            position: fixed;
-            left: 0;
-            bottom: -10vh;
-            width: 100vw;
-            height: 120vh;
-            z-index: 10000;
-            overflow: hidden;
-        }}
-
-        .heart {{
-            position: absolute;
-            color: #ff4b6e;
-            text-shadow:
-                0 0 8px rgba(255, 75, 110, 0.6),
-                0 0 18px rgba(255, 120, 150, 0.5);
-            animation-name: float-heart;
-            animation-timing-function: ease-in;
-            animation-iteration-count: infinite;
-        }}
-
-        @keyframes float-heart {{
-            0% {{
-                transform: translate3d(0, 0, 0) scale(0.8);
+        <audio id="{audio_id}" autoplay style="display:none">
+            <source src="data:audio/mpeg;base64,{audio_b64}" type="audio/mpeg">
+        </audio>
+        <script>
+            const audioEl = document.getElementById("{audio_id}");
+            if (audioEl) {{
+                audioEl.currentTime = 1;
+                audioEl.volume = {volume:.2f};
+                audioEl.play();
             }}
-            100% {{
-                transform: translate3d(var(--drift), -120vh, 0) scale(1.1);
-            }}
-        }}
-        </style>
-
-        <div class="hearts-container">
-            {hearts_html}
-        </div>
+        </script>
         """,
         unsafe_allow_html=True
     )
@@ -240,18 +197,8 @@ if "rain_active" not in st.session_state:
 if "proposal_accepted" not in st.session_state:
     st.session_state.proposal_accepted = False
 
-# Display rain effect if active
-if st.session_state.rain_active:
-    rain_effect(st.session_state.no_count)
-    # Add thunder effect after second "No" click (no_count >= 2)
-    if st.session_state.no_count >= 2:
-        thunder_effect(st.session_state.no_count)
-
-# Display subheader based on response
-if st.session_state.response == "yes" and not st.session_state.proposal_accepted:
-    st.subheader("Will you marry me? 💍")
-else:
-    st.subheader("Adrita, will you be my valentine?")
+if "last_thunder_no_count" not in st.session_state:
+    st.session_state.last_thunder_no_count = 0
 
 # No button variants so its label/state changes every time
 no_variants = [
@@ -260,6 +207,26 @@ no_variants = [
     "Really no? 😢",
     "Last chance❗❗❗❗",
 ]
+
+# Display rain effect if active
+if st.session_state.rain_active:
+    rain_effect(st.session_state.no_count)
+    # Add thunder effect after second "No" click (no_count >= 2)
+    if st.session_state.no_count >= 2:
+        thunder_effect(st.session_state.no_count)
+        if st.session_state.last_thunder_no_count != st.session_state.no_count:
+            max_variants = max(1, len(no_variants))
+            progress = min(st.session_state.no_count, max_variants) / max_variants
+            volume = 0.3 + 0.7 * progress
+            play_hidden_audio("thunder.mp3", volume)
+            st.session_state.last_thunder_no_count = st.session_state.no_count
+
+# Display subheader based on response
+if st.session_state.response == "yes" and not st.session_state.proposal_accepted:
+    st.subheader("Will you marry me? 💍")
+else:
+    st.subheader("Adrita, will you be my valentine?")
+
 # Clamp to show the next variant immediately; stay on last variant after it is reached
 no_index = min(st.session_state.no_count, len(no_variants) - 1)
 no_label = no_variants[no_index]
@@ -293,7 +260,7 @@ with col2:
 
 if st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
-    heart_effect(3)
+    st.balloons()
     
 if st.session_state.response == "no":
     st.image("bug.jpg", caption="You make me angry 😡💔")
