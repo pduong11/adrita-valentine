@@ -1,7 +1,6 @@
 import streamlit as st
 import random
 import base64
-from pathlib import Path
 
 def rain_effect(intensity: int):
     intensity = max(1, intensity)
@@ -160,14 +159,6 @@ def play_hidden_audio(file_path: str, volume: float):
         unsafe_allow_html=True
     )
 
-def show_single_photo():
-    base_dir = Path(__file__).parent
-    image_path = base_dir / "photos" / "1.png"
-    if not image_path.exists():
-        st.info("No photos/1.png found.")
-        return
-    st.image(str(image_path))
-
 st.set_page_config(page_title="Wifey's Valentine", page_icon="❤️")
 
 # Add custom CSS for highlighted button
@@ -270,7 +261,6 @@ with col2:
 if st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
     st.balloons()
-    show_single_photo()
     
 if st.session_state.response == "no":
     st.image("bug.jpg", caption="You make me angry 😡💔")
