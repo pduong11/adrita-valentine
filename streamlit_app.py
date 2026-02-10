@@ -160,6 +160,15 @@ def play_hidden_audio(file_path: str, volume: float):
         unsafe_allow_html=True
     )
 
+def blend_hex(start_hex: str, end_hex: str, t: float) -> str:
+    t = max(0.0, min(1.0, t))
+    start_hex = start_hex.lstrip("#")
+    end_hex = end_hex.lstrip("#")
+    start = [int(start_hex[i:i + 2], 16) for i in range(0, 6, 2)]
+    end = [int(end_hex[i:i + 2], 16) for i in range(0, 6, 2)]
+    blended = [round(s + (e - s) * t) for s, e in zip(start, end)]
+    return "#" + "".join(f"{c:02x}" for c in blended)
+
 st.set_page_config(page_title="Wifey's Valentine", page_icon="❤️")
 
 st.markdown(
@@ -177,6 +186,11 @@ st.markdown(
 
     .stApp {
         background: radial-gradient(circle at top left, #f6cdd7, #f3e4da 50%, #f3d7e4 100%);
+    }
+
+    .main, .block-container {
+        position: relative;
+        z-index: 1;
     }
 
     .main .block-container {
@@ -269,6 +283,31 @@ if "proposal_accepted" not in st.session_state:
 if "last_thunder_no_count" not in st.session_state:
     st.session_state.last_thunder_no_count = 0
 
+if "bride_played" not in st.session_state:
+    st.session_state.bride_played = False
+
+darken_steps = 5
+if st.session_state.response == "yes":
+    darken_progress = 0.0
+else:
+    darken_progress = min(st.session_state.no_count, darken_steps) / darken_steps
+bg_start = blend_hex("#f6cdd7", "#b57a89", darken_progress)
+bg_mid = blend_hex("#f3e4da", "#a88e8a", darken_progress)
+bg_end = blend_hex("#f3d7e4", "#9d6f84", darken_progress)
+st.markdown(
+    f"""
+    <style>
+    .stApp {{
+        background: radial-gradient(circle at top left, {bg_start}, {bg_mid} 50%, {bg_end} 100%);
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+if st.session_state.response != "yes":
+    st.session_state.bride_played = False
+
 # No button variants so its label/state changes every time
 no_variants = [
     "No 💔",
@@ -330,6 +369,9 @@ with col2:
 if st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
     st.balloons()
+    if not st.session_state.bride_played:
+        play_hidden_audio("bride.mp3", 0.6)
+        st.session_state.bride_played = True
     image_col_1, image_col_2 = st.columns(2)
     with image_col_1:
         st.image("swim.gif", use_container_width=True)
