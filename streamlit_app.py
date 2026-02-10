@@ -221,6 +221,25 @@ st.markdown(
         box-shadow: var(--rose-shadow);
     }
 
+    .final-card {
+        background: var(--rose-card);
+        border-radius: 22px;
+        padding: 2.2rem 2.4rem;
+        box-shadow: var(--rose-shadow);
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .final-title {
+        font-size: 2.2rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .final-note {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+
     div[data-testid="column"] .stButton > button,
     .stButton > button {
         font-size: 2.35rem;
@@ -366,7 +385,19 @@ with col2:
 
 # Reactions
 
-if st.session_state.response == "yes":
+if st.session_state.proposal_accepted:
+    st.balloons()
+    st.markdown(
+        """
+        <div class="final-card">
+            <div class="final-title">Happy valeniversary Adrita</div>
+            <p class="final-note">Thank you for choosing to be my valentines and celebrating
+            this day with me<br>I love you forever noona ❤️</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+elif st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
     st.balloons()
     if not st.session_state.bride_played:
