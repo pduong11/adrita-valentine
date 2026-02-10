@@ -1,6 +1,7 @@
 import streamlit as st
 import random
 import base64
+from PIL import Image
 
 def rain_effect(intensity: int):
     intensity = max(1, intensity)
@@ -161,6 +162,74 @@ def play_hidden_audio(file_path: str, volume: float):
 
 st.set_page_config(page_title="Wifey's Valentine", page_icon="❤️")
 
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+    :root {
+        --rose-ink: #3b0f1e;
+        --rose-accent: #f0a4b2;
+        --rose-soft: #fff1f4;
+        --rose-card: #ffffffcc;
+        --rose-shadow: 0 12px 30px rgba(83, 14, 33, 0.15);
+    }
+
+    .stApp {
+        background: radial-gradient(circle at top left, #f6cdd7, #f3e4da 50%, #f3d7e4 100%);
+    }
+
+    .main .block-container {
+        padding-top: 3.5rem;
+        padding-bottom: 3rem;
+        max-width: 860px;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Playfair Display', serif;
+        color: var(--rose-ink);
+        letter-spacing: 0.3px;
+    }
+
+    p, label, div, span {
+        font-family: 'Source Sans 3', sans-serif;
+        color: var(--rose-ink);
+    }
+
+    .stAlert {
+        border-radius: 18px;
+        background: var(--rose-card);
+        box-shadow: var(--rose-shadow);
+    }
+
+    .stImage img {
+        border-radius: 18px;
+        box-shadow: var(--rose-shadow);
+    }
+
+    div[data-testid="column"] .stButton > button,
+    .stButton > button {
+        font-size: 2.35rem;
+        padding: 0.9rem 2.1rem;
+        min-height: 3.4rem;
+        border-radius: 999px;
+        background: var(--rose-accent);
+        color: #fff;
+        border: 2px solid transparent;
+        box-shadow: 0 12px 24px rgba(231, 106, 128, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    div[data-testid="column"] .stButton > button:hover,
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 30px rgba(231, 106, 128, 0.35);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 # Add custom CSS for highlighted button
 if "response" in st.session_state and st.session_state.response == "yes":
     st.markdown(
@@ -261,6 +330,13 @@ with col2:
 if st.session_state.response == "yes":
     st.success("HEHEH that's what I thought buddy 🎉❤️💍")
     st.balloons()
+    image_col_1, image_col_2 = st.columns(2)
+    with image_col_1:
+        st.image("swim.gif", use_container_width=True)
+    with image_col_2:
+        kiss_image = Image.open("kiss.jpg")
+        kiss_image = kiss_image.rotate(-90, expand=True)
+        st.image(kiss_image, use_container_width=True)
     
 if st.session_state.response == "no":
     st.image("bug.jpg", caption="You make me angry 😡💔")
